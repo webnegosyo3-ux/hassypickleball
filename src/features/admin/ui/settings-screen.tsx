@@ -12,6 +12,7 @@ export interface SettingsScreenProps {
   /** Only admins can write `clubs`; plain staff see the values read-only. */
   readonly canEdit: boolean
   readonly onSave: (payload: unknown) => Promise<Result<Club>>
+  readonly onBookingsLockChange: (locked: boolean) => Promise<Result<Club>>
 }
 
 const FIELD =
@@ -53,17 +54,43 @@ function toFormState(club: Club): FormState {
   }
 }
 
-export function SettingsScreen({ club, canEdit, onSave }: SettingsScreenProps) {
+export function SettingsScreen({
+  club,
+  canEdit,
+  onSave,
+  onBookingsLockChange,
+}: SettingsScreenProps) {
   const router = useRouter()
   const prefix = useId()
   const [form, setForm] = useState<FormState>(() => toFormState(club))
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
   const [isPending, startTransition] = useTransition()
+  const [lockError, setLockError] = useState<string | null>(null)
+  const [lockMessage, setLockMessage] = useState<string | null>(null)
+  const [isLockPending, startLockTransition] = useTransition()
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]): void {
     setSaved(false)
     setForm((current) => ({ ...current, [key]: value }))
+  }
+
+  function handleBookingsLockChange(): void {
+    const locked = !club.bookingsLocked
+    setLockError(null)
+    setLockMessage(null)
+
+    startLockTransition(async () => {
+      const result = await onBookingsLockChange(locked)
+
+      if (!result.success) {
+        setLockError(result.error)
+        return
+      }
+
+      setLockMessage(locked ? 'Online bookings are now paused.' : 'Online bookings are now open.')
+      router.refresh()
+    })
   }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>): void {
@@ -110,6 +137,48 @@ export function SettingsScreen({ club, canEdit, onSave }: SettingsScreenProps) {
         title="Settings"
         subtitle="Club details and booking rules shown across the website"
       />
+
+      <section
+        aria-label="Online booking access"
+        className={`${CARD} mb-5 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between`}
+      >
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="m-0 text-[16px] font-bold text-ink">Online bookings</h2>
+            <span
+              className={`rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.06em] ${
+                club.bookingsLocked ? 'bg-danger-bg text-danger' : 'bg-lime-soft text-olive'
+              }`}
+            >
+              {club.bookingsLocked ? 'Paused' : 'Open'}
+            </span>
+          </div>
+          <p className="mt-1.5 max-w-[62ch] text-[13px] text-muted">
+            Pause new reservations and reschedules without changing existing bookings. Customers
+            will see a temporary pause notice instead of bookable times.
+          </p>
+          {lockError ? (
+            <p role="alert" className="mt-2 text-[13px] font-semibold text-danger">
+              {lockError}
+            </p>
+          ) : null}
+          {lockMessage ? (
+            <p role="status" className="mt-2 text-[13px] font-semibold text-olive">
+              {lockMessage}
+            </p>
+          ) : null}
+        </div>
+        {canEdit ? (
+          <Button
+            variant={club.bookingsLocked ? 'primary' : 'danger'}
+            isPending={isLockPending}
+            onClick={handleBookingsLockChange}
+            className="flex-none"
+          >
+            {club.bookingsLocked ? 'Reopen bookings' : 'Pause bookings'}
+          </Button>
+        ) : null}
+      </section>
 
       <form onSubmit={handleSubmit} className={`${CARD} grid gap-4 p-5 sm:grid-cols-2`}>
         {!canEdit ? (

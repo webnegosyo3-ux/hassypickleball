@@ -21,6 +21,8 @@ export type Club = {
   readonly phone: string | null
   /** Hours before start that a booking can still be cancelled free of charge. */
   readonly cancellationWindowHours: number
+  /** Temporary pause for new online bookings and reschedules. */
+  readonly bookingsLocked: boolean
   readonly groupBookingNote: string | null
 }
 
@@ -105,6 +107,7 @@ export function toClub(row: {
   max_duration_minutes: number
   phone: string | null
   cancellation_window_hours: number
+  bookings_locked: boolean
   group_booking_note: string | null
 }): Club {
   return {
@@ -120,6 +123,7 @@ export function toClub(row: {
     maxDurationMinutes: row.max_duration_minutes,
     phone: row.phone,
     cancellationWindowHours: row.cancellation_window_hours,
+    bookingsLocked: row.bookings_locked,
     groupBookingNote: row.group_booking_note,
   }
 }

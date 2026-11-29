@@ -155,4 +155,15 @@ describe('CourtCard', () => {
     expect(screen.queryByText(/slots open today/)).not.toBeInTheDocument()
     expect(screen.queryByText('Fully booked today')).not.toBeInTheDocument()
   })
+
+  it('offers court details instead of booking when bookings are locked', () => {
+    render(<CourtCard court={court()} openSlotCount={7} bookingsLocked />)
+
+    expect(screen.getByRole('link', { name: 'View court' })).toHaveAttribute(
+      'href',
+      '/courts/court-1',
+    )
+    expect(screen.queryByText('7 slots open today')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /view & book/i })).not.toBeInTheDocument()
+  })
 })

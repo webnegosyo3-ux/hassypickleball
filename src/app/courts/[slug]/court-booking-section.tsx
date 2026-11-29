@@ -2,6 +2,7 @@ import { LoadingScreen, Skeleton } from '@/components/ui/skeleton'
 import { getCourtDayAvailability } from '@/features/booking/server/availability'
 import { getMonthOpenSlots } from '@/features/booking/server/month-availability'
 import { CourtBookingForm } from '@/features/booking/ui/court-booking-form'
+import { BookingPausedNotice } from '@/features/booking/ui/booking-paused-notice'
 import { serialiseSlot } from '@/features/booking/view/availability-payload'
 import { buildDurationOptions } from '@/features/booking/view/court-detail'
 import { monthOf } from '@/features/booking/view/month-calendar'
@@ -46,6 +47,10 @@ export async function CourtBookingSection({
   durationMinutes,
   preselectedAt,
 }: CourtBookingSectionProps) {
+  if (club.bookingsLocked) {
+    return <BookingPausedNotice phone={club.phone} />
+  }
+
   // Payment methods are published rows; the cookie client is enough and it
   // keeps this read off the service-role key the storefront does not need.
   const client = await createSupabaseServerClient()

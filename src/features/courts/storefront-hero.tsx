@@ -88,7 +88,8 @@ export function StorefrontHero({ club, courts }: StorefrontHeroProps) {
         <div className="mx-auto min-w-0 max-w-[760px] text-center">
           <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[12px] font-bold uppercase tracking-[0.14em] text-lime">
             <span aria-hidden className="size-2 rounded-full bg-lime" />
-            Now booking<span className="hidden sm:inline"> · {club.name}</span>
+            {club.bookingsLocked ? 'Online booking paused' : 'Now booking'}
+            <span className="hidden sm:inline"> · {club.name}</span>
           </p>
 
           <p className="font-[family-name:var(--font-display)] text-[42px] font-extrabold leading-[0.98] tracking-[-0.035em] text-balance sm:text-[64px] lg:text-[78px]">
@@ -98,8 +99,9 @@ export function StorefrontHero({ club, courts }: StorefrontHeroProps) {
           </p>
 
           <p className="mx-auto mt-5 max-w-[48ch] text-pretty text-[16px] leading-relaxed text-white/80 md:text-[17px]">
-            Reserve a court in under a minute. Pick your hour, bring your crew, and add paddles or
-            café items at checkout — all in one booking.
+            {club.bookingsLocked
+              ? 'Explore our courts, facilities and hourly rates. Online reservations will reopen soon.'
+              : 'Reserve a court in under a minute. Pick your hour, bring your crew, and add paddles or café items at checkout — all in one booking.'}
           </p>
 
           {/* No call to action here: the header carries "See availability" on

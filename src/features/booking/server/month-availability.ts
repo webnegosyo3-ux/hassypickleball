@@ -1,11 +1,12 @@
 import 'server-only'
 
-import { ok, type Result } from '@/lib/api/result'
+import { err, ok, type Result } from '@/lib/api/result'
 import { MINUTES_PER_DAY, openWindowMinutes, zonedTimeToUtc } from '@/lib/domain/time'
 import { findBusyRangesByCourt, findBusyRangesByCourtPublic } from '@/lib/repositories/availability'
 import { listActivePricingRules } from '@/lib/repositories/pricing-rules'
 import { buildCourtAvailability } from '@/lib/services/availability'
 import { availabilityAccess } from './access'
+import { BOOKINGS_LOCKED_CODE, BOOKINGS_LOCKED_MESSAGE } from '../booking-lock'
 import { describeMonth } from '../view/month-calendar'
 import type { Club, Court } from '@/lib/repositories/mappers'
 
@@ -29,6 +30,10 @@ export async function getMonthOpenSlots(input: {
   readonly durationMinutes: number
 }): Promise<Result<Readonly<Record<string, number>>>> {
   const { club, courts, month, durationMinutes } = input
+
+  if (club.bookingsLocked) {
+    return err(BOOKINGS_LOCKED_MESSAGE, BOOKINGS_LOCKED_CODE)
+  }
 
   if (courts.length === 0) {
     return ok({})

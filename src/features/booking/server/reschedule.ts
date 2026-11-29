@@ -21,6 +21,11 @@ import { listActivePricingRules } from '@/lib/repositories/pricing-rules'
 import { RATE_LIMITED_CODE } from '@/lib/security/rate-limit'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import { callPendingRpc } from '@/lib/supabase/rpc'
+import {
+  BOOKINGS_LOCKED_CODE,
+  BOOKINGS_LOCKED_MESSAGE,
+  BOOKINGS_LOCKED_SQLSTATE,
+} from '../booking-lock'
 
 /**
  * Moving an existing booking to a new time.
@@ -65,6 +70,10 @@ export async function rescheduleBooking(input: unknown): Promise<Result<BookingS
       return err(NO_MATCH, 'NOT_FOUND')
     }
 
+    if (club.bookingsLocked) {
+      return err(BOOKINGS_LOCKED_MESSAGE, BOOKINGS_LOCKED_CODE)
+    }
+
     const [activeCourts, rules, customer] = await Promise.all([
       listActiveCourts(client, booking.clubId),
       listActivePricingRules(client, booking.clubId),
@@ -95,6 +104,10 @@ export async function rescheduleBooking(input: unknown): Promise<Result<BookingS
     )
 
     if (error) {
+      if (error.code === BOOKINGS_LOCKED_SQLSTATE) {
+        return err(BOOKINGS_LOCKED_MESSAGE, BOOKINGS_LOCKED_CODE)
+      }
+
       if (error.code === ILLEGAL_TRANSITION) {
         return err('That booking can no longer be moved', 'NOT_RESCHEDULABLE')
       }

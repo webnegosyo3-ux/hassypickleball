@@ -17,6 +17,7 @@ function club(overrides: Partial<Club> = {}): Club {
     maxDurationMinutes: 180,
     phone: '(555) 019-8842',
     cancellationWindowHours: 12,
+    bookingsLocked: false,
     groupBookingNote: null,
     ...overrides,
   }
@@ -135,5 +136,25 @@ describe('CourtsBrowse', () => {
     render(<CourtsBrowse club={club()} courts={[court({ id: 'a', slug: 'a' })]} />)
 
     expect(screen.queryByText(/slots open today/)).not.toBeInTheDocument()
+  })
+
+  it('replaces booking prompts with a pause notice when bookings are locked', () => {
+    render(
+      <CourtsBrowse
+        club={club({ bookingsLocked: true })}
+        courts={[court()]}
+        openSlotsByCourt={{ 'court-1': 5 }}
+      />,
+    )
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Explore our courts')
+    expect(screen.getByRole('region', { name: 'Booking paused' })).toBeInTheDocument()
+    expect(screen.getByText(/Online booking paused/)).toBeInTheDocument()
+    expect(screen.queryByText('Now booking')).not.toBeInTheDocument()
+    expect(screen.queryByText('5 slots open today')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'View court' })).toHaveAttribute(
+      'href',
+      '/courts/court-1',
+    )
   })
 })

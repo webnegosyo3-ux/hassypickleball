@@ -35,6 +35,7 @@ const CLUB = {
   maxDurationMinutes: 240,
   phone: '(555) 019-8842',
   cancellationWindowHours: 12,
+  bookingsLocked: false,
   groupBookingNote: null,
 }
 
@@ -103,6 +104,18 @@ describe('countOpenSlots', () => {
 
     expect(counts).toEqual({})
     expect(findBusyRangesByCourt).not.toHaveBeenCalled()
+  })
+
+  it('reports no bookable slots while the club is paused without reading the calendar', async () => {
+    const counts = await countOpenSlots({
+      club: { ...CLUB, bookingsLocked: true },
+      courtIds: COURT_IDS,
+      day: '2026-03-01',
+    })
+
+    expect(counts).toEqual({ 'court-1': 0, 'court-2': 0 })
+    expect(findBusyRangesByCourt).not.toHaveBeenCalled()
+    expect(findBusyRangesByCourtPublic).not.toHaveBeenCalled()
   })
 
   // The caller already holds the club and the court list. Re-reading them, and

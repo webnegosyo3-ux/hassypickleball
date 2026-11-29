@@ -21,6 +21,7 @@ const CLUB_ROW = {
   max_duration_minutes: 240,
   phone: '(02) 8123-4567',
   cancellation_window_hours: 12,
+  bookings_locked: false,
   group_booking_note: null,
 }
 
@@ -174,6 +175,7 @@ describe('getStaffAccess', () => {
         maxDurationMinutes: 240,
         phone: '(02) 8123-4567',
         cancellationWindowHours: 12,
+        bookingsLocked: false,
         groupBookingNote: null,
       },
     })

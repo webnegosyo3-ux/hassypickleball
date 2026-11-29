@@ -35,6 +35,7 @@ export const club: Club = {
   maxDurationMinutes: 180,
   phone: null,
   cancellationWindowHours: 24,
+  bookingsLocked: false,
   groupBookingNote: null,
 }
 

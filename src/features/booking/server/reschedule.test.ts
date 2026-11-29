@@ -58,7 +58,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   allowLookup()
   findBookingByReference.mockResolvedValue(BOOKING)
-  findClubById.mockResolvedValue({ id: CLUB_ID, timeZone: 'Asia/Manila' })
+  findClubById.mockResolvedValue({ id: CLUB_ID, timeZone: 'Asia/Manila', bookingsLocked: false })
   listActiveCourts.mockResolvedValue([{ id: COURT_ID, basePriceCents: 60000 }])
   listActivePricingRules.mockResolvedValue([])
   findCustomerByEmail.mockResolvedValue({ tier: 'pro' })
@@ -106,6 +106,28 @@ describe('rescheduleBooking', () => {
 
     expect(result).toMatchObject({ success: false, code: 'RATE_LIMITED' })
     expect(rescheduleCall()).toBeUndefined()
+  })
+
+  it('refuses to move a booking while new bookings are paused', async () => {
+    findClubById.mockResolvedValue({ id: CLUB_ID, timeZone: 'Asia/Manila', bookingsLocked: true })
+
+    const result = await rescheduleBooking(VALID)
+
+    expect(result).toMatchObject({ success: false, code: 'BOOKINGS_LOCKED' })
+    expect(quoteSelections).not.toHaveBeenCalled()
+    expect(rescheduleCall()).toBeUndefined()
+  })
+
+  it('reports the database lock when booking is paused after the server read', async () => {
+    rpc.mockImplementation((name: string) =>
+      name === 'record_lookup_attempt'
+        ? Promise.resolve({ data: true, error: null })
+        : Promise.resolve({ data: null, error: { message: 'bookings paused', code: 'P0001' } }),
+    )
+
+    const result = await rescheduleBooking(VALID)
+
+    expect(result).toMatchObject({ success: false, code: 'BOOKINGS_LOCKED' })
   })
 
   it('gives the same answer for an unknown reference as for a wrong email', async () => {

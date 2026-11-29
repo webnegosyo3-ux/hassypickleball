@@ -44,6 +44,10 @@ export async function countOpenSlots({
     return {}
   }
 
+  if (club.bookingsLocked) {
+    return Object.fromEntries(courtIds.map((courtId) => [courtId, 0]))
+  }
+
   // Counted at the club's shortest bookable session, which is the most
   // openings a court can offer.
   const durationMinutes = club.minDurationMinutes

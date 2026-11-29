@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { getAvailability } from '@/features/booking/server/availability'
 import { getMonthOpenSlots } from '@/features/booking/server/month-availability'
 import { MonthCalendar } from '@/features/booking/ui/month-calendar'
+import { BookingPausedNotice } from '@/features/booking/ui/booking-paused-notice'
 import {
   buildDurationOptions,
   buildSlotRows,
@@ -60,6 +61,20 @@ export default async function AvailabilityPage({ searchParams }: AvailabilityPag
   }
 
   const { club, courts } = catalog
+
+  if (club.bookingsLocked) {
+    return (
+      <main className="mx-auto w-full max-w-[720px] px-4 py-12 sm:px-7">
+        <header className="mb-6 text-center">
+          <h1 className="font-[family-name:var(--font-display)] text-[30px] font-bold leading-[1.08] tracking-[-0.03em] sm:text-[40px]">
+            Availability
+          </h1>
+        </header>
+        <BookingPausedNotice phone={club.phone} />
+      </main>
+    )
+  }
+
   const today = toDayStringInZone(new Date(), club.timeZone)
   const day = parseDayString(query.day, today)
   const durationMinutes = parseDurationMinutes({ raw: query.duration, club })

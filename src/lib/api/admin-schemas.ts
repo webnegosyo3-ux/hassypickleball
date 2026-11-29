@@ -297,6 +297,10 @@ export const createProductSchema = productFieldsSchema
 /** "HH:MM" or "HH:MM:SS", or "24:00" / "24:00:00" as a time input and Postgres both produce. */
 const CLOCK_TIME = /^([01]\d|2[0-3]|24):[0-5]\d(:[0-5]\d)?$/
 
+export const bookingLockSchema = z.object({
+  locked: z.boolean(),
+})
+
 /**
  * The club-wide settings behind the storefront: name, desk phone, opening
  * hours, and the booking rules every court inherits.

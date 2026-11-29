@@ -16,6 +16,7 @@ describe('toClub', () => {
       max_duration_minutes: 240,
       phone: '(555) 019-8842',
       cancellation_window_hours: 12,
+      bookings_locked: true,
       group_booking_note: 'Book two adjacent courts and we will set up the divider net.',
     })
 
@@ -32,6 +33,7 @@ describe('toClub', () => {
       maxDurationMinutes: 240,
       phone: '(555) 019-8842',
       cancellationWindowHours: 12,
+      bookingsLocked: true,
       groupBookingNote: 'Book two adjacent courts and we will set up the divider net.',
     })
   })
@@ -51,6 +53,7 @@ describe('toClub', () => {
       max_duration_minutes: 240,
       phone: null,
       cancellation_window_hours: 12,
+      bookings_locked: false,
       group_booking_note: null,
     })
 

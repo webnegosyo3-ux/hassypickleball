@@ -59,3 +59,20 @@ export async function updateClubSettings(
 
   return toClub(data as NonNullable<typeof data>)
 }
+
+export async function updateClubBookingLock(
+  client: Client,
+  clubId: string,
+  locked: boolean,
+): Promise<Club> {
+  const { data, error } = await client
+    .from('clubs')
+    .update({ bookings_locked: locked })
+    .eq('id', clubId)
+    .select('*')
+    .single()
+
+  raise('Failed to update booking access', error)
+
+  return toClub(data as NonNullable<typeof data>)
+}

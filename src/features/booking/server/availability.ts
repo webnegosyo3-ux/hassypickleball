@@ -14,6 +14,7 @@ import { listActiveCourts } from '@/lib/repositories/courts'
 import { findCustomerByEmail } from '@/lib/repositories/customers'
 import { listActivePricingRules } from '@/lib/repositories/pricing-rules'
 import { availabilityAccess } from './access'
+import { BOOKINGS_LOCKED_CODE, BOOKINGS_LOCKED_MESSAGE } from '../booking-lock'
 import type { Client } from '@/lib/repositories/support'
 import type { CustomerTier } from '@/lib/domain/types'
 import type { Club, Court } from '@/lib/repositories/mappers'
@@ -61,6 +62,10 @@ export async function getAvailability(input: unknown): Promise<Result<CourtAvail
 
     if (!club) {
       return err('That club could not be found', 'NOT_FOUND')
+    }
+
+    if (club.bookingsLocked) {
+      return err(BOOKINGS_LOCKED_MESSAGE, BOOKINGS_LOCKED_CODE)
     }
 
     if (
@@ -162,6 +167,10 @@ export async function getCourtDayAvailability(
   input: CourtDayAvailabilityInput,
 ): Promise<Result<AvailabilitySlot[]>> {
   const { club, court, day, durationMinutes } = input
+
+  if (club.bookingsLocked) {
+    return err(BOOKINGS_LOCKED_MESSAGE, BOOKINGS_LOCKED_CODE)
+  }
 
   if (durationMinutes < club.minDurationMinutes || durationMinutes > club.maxDurationMinutes) {
     return err(

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  bookingLockSchema,
   createPaymentMethodSchema,
   movePaymentMethodSchema,
   paymentMethodPatchSchema,
@@ -16,6 +17,18 @@ const VALID_METHOD = {
   qrImageUrl: null,
   requiresProof: true,
 }
+
+describe('bookingLockSchema', () => {
+  it('accepts an explicit pause or reopen state', () => {
+    expect(bookingLockSchema.safeParse({ locked: true }).success).toBe(true)
+    expect(bookingLockSchema.safeParse({ locked: false }).success).toBe(true)
+  })
+
+  it('refuses a missing or non-boolean state', () => {
+    expect(bookingLockSchema.safeParse({}).success).toBe(false)
+    expect(bookingLockSchema.safeParse({ locked: 'true' }).success).toBe(false)
+  })
+})
 
 describe('createPaymentMethodSchema', () => {
   it('accepts a complete published payment method', () => {
@@ -62,9 +75,9 @@ describe('createPaymentMethodSchema', () => {
 
 describe('paymentMethodPatchSchema', () => {
   it('accepts one editable field and an id', () => {
-    expect(paymentMethodPatchSchema.safeParse({ id: METHOD_ID, label: 'GCash wallet' }).success).toBe(
-      true,
-    )
+    expect(
+      paymentMethodPatchSchema.safeParse({ id: METHOD_ID, label: 'GCash wallet' }).success,
+    ).toBe(true)
   })
 
   it('refuses an id without a change', () => {
@@ -93,4 +106,3 @@ describe('movePaymentMethodSchema', () => {
     )
   })
 })
-

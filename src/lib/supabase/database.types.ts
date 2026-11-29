@@ -286,6 +286,7 @@ export type Database = {
       }
       clubs: {
         Row: {
+          bookings_locked: boolean
           cancellation_window_hours: number
           closes_at: string
           created_at: string
@@ -303,6 +304,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          bookings_locked?: boolean
           cancellation_window_hours?: number
           closes_at?: string
           created_at?: string
@@ -320,6 +322,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          bookings_locked?: boolean
           cancellation_window_hours?: number
           closes_at?: string
           created_at?: string

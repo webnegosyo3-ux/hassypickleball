@@ -33,11 +33,13 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
   const { club, courts } = catalog
 
-  const openSlotsByCourt = await countOpenSlots({
-    club,
-    courtIds: courts.map((court) => court.id),
-    day: toDayStringInZone(new Date(), club.timeZone),
-  })
+  const openSlotsByCourt = club.bookingsLocked
+    ? undefined
+    : await countOpenSlots({
+        club,
+        courtIds: courts.map((court) => court.id),
+        day: toDayStringInZone(new Date(), club.timeZone),
+      })
 
   return (
     <CourtsBrowse

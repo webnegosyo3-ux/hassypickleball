@@ -20,13 +20,27 @@ function reportClubTotalsColumns(migration: string): readonly string[] {
 
 describe('database migration contracts', () => {
   it('keeps the report_club_totals row type when replacing the function', () => {
-    const original = reportClubTotalsColumns(
-      'supabase/migrations/20260102000200_reporting.sql',
-    )
+    const original = reportClubTotalsColumns('supabase/migrations/20260102000200_reporting.sql')
     const replacement = reportClubTotalsColumns(
       'supabase/migrations/20260106000000_pax_pricing_and_players.sql',
     )
 
     expect(replacement).toEqual(original)
+  })
+
+  it('pauses existing clubs and guards both booking write paths', () => {
+    const sql = readFileSync(
+      resolve(process.cwd(), 'supabase/migrations/20261129000000_booking_lock.sql'),
+      'utf8',
+    )
+
+    expect(sql).toMatch(/add column bookings_locked boolean not null default false/i)
+    expect(sql).toMatch(/update clubs set bookings_locked = true/i)
+    expect(sql).toMatch(
+      /create trigger bookings_enforce_booking_lock\s+before insert on bookings[\s\S]*?execute function enforce_club_booking_lock\(\)/i,
+    )
+    expect(sql).toMatch(
+      /create trigger booking_courts_enforce_booking_lock\s+before insert on booking_courts[\s\S]*?execute function enforce_club_booking_lock\(\)/i,
+    )
   })
 })

@@ -22,7 +22,8 @@ vi.mock('@/lib/repositories/availability', () => ({
 }))
 vi.mock('@/lib/repositories/customers', () => ({ findCustomerByEmail }))
 
-const { getAvailability } = await import('./availability')
+const { getAvailability, getCourtDayAvailability } = await import('./availability')
+const { getMonthOpenSlots } = await import('./month-availability')
 
 const CLUB = {
   id: 'club-1',
@@ -35,6 +36,10 @@ const CLUB = {
   slotMinutes: 30,
   minDurationMinutes: 60,
   maxDurationMinutes: 240,
+  phone: '(555) 019-8842',
+  cancellationWindowHours: 12,
+  bookingsLocked: false,
+  groupBookingNote: null,
 }
 
 const COURT = {
@@ -46,11 +51,15 @@ const COURT = {
   environment: 'outdoor' as const,
   isTournamentGrade: false,
   blurb: null,
-  notes: null,
+  notes: [],
   tags: [],
   includes: [],
   heroImageUrl: null,
   basePriceCents: 60000,
+  minPlayers: 2,
+  maxPlayers: 4,
+  includedPlayers: 2,
+  extraPlayerFeeCents: 15000,
   sortOrder: 1,
   isActive: true,
 }
@@ -92,6 +101,39 @@ describe('getAvailability', () => {
     const result = await getAvailability(VALID)
 
     expect(result).toMatchObject({ success: false, code: 'NOT_FOUND' })
+  })
+
+  it('does not offer times while the club is paused', async () => {
+    findClubById.mockResolvedValue({ ...CLUB, bookingsLocked: true })
+
+    const result = await getAvailability(VALID)
+
+    expect(result).toMatchObject({ success: false, code: 'BOOKINGS_LOCKED' })
+    expect(listActiveCourts).not.toHaveBeenCalled()
+  })
+
+  it('does not read a court day while the club is paused', async () => {
+    const result = await getCourtDayAvailability({
+      club: { ...CLUB, bookingsLocked: true },
+      court: COURT,
+      day: VALID.day,
+      durationMinutes: VALID.durationMinutes,
+    })
+
+    expect(result).toMatchObject({ success: false, code: 'BOOKINGS_LOCKED' })
+    expect(listActivePricingRules).not.toHaveBeenCalled()
+  })
+
+  it('does not read month counts while the club is paused', async () => {
+    const result = await getMonthOpenSlots({
+      club: { ...CLUB, bookingsLocked: true },
+      courts: [COURT],
+      month: '2026-03',
+      durationMinutes: VALID.durationMinutes,
+    })
+
+    expect(result).toMatchObject({ success: false, code: 'BOOKINGS_LOCKED' })
+    expect(listActivePricingRules).not.toHaveBeenCalled()
   })
 
   it('returns a priced slot grid for each active court', async () => {

@@ -15,6 +15,7 @@ const club: Club = {
   maxDurationMinutes: 240,
   phone: '(555) 019-8842',
   cancellationWindowHours: 12,
+  bookingsLocked: false,
   groupBookingNote: null,
 }
 

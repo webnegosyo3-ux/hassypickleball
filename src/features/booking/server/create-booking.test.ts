@@ -17,7 +17,7 @@ const { createBooking } = await import('./create-booking')
 const CLUB_ID = '11111111-1111-4111-8111-111111111111'
 const COURT_ID = '22222222-2222-4222-8222-222222222222'
 
-const CLUB = { id: CLUB_ID, timeZone: 'Asia/Manila' }
+const CLUB = { id: CLUB_ID, timeZone: 'Asia/Manila', bookingsLocked: false }
 const COURT = { id: COURT_ID, basePriceCents: 60000 }
 
 /** 50% off for pro members, so a tier mistake is visible in the total. */
@@ -87,6 +87,25 @@ describe('createBooking', () => {
     const result = await createBooking(VALID)
 
     expect(result).toMatchObject({ success: false, code: 'NOT_FOUND' })
+  })
+
+  it('refuses a new booking while the club is paused, before pricing or writing', async () => {
+    findClubById.mockResolvedValue({ ...CLUB, bookingsLocked: true })
+
+    const result = await createBooking(VALID)
+
+    expect(result).toMatchObject({ success: false, code: 'BOOKINGS_LOCKED' })
+    expect(result.success === false && result.error).toMatch(/temporarily paused/i)
+    expect(listActiveCourts).not.toHaveBeenCalled()
+    expect(rpc).not.toHaveBeenCalled()
+  })
+
+  it('reports the database lock when booking is paused after the server read', async () => {
+    rpc.mockResolvedValue({ data: null, error: { code: 'P0001', message: 'bookings paused' } })
+
+    const result = await createBooking(VALID)
+
+    expect(result).toMatchObject({ success: false, code: 'BOOKINGS_LOCKED' })
   })
 
   it('prices every segment on the server, ignoring any price the client sent', async () => {

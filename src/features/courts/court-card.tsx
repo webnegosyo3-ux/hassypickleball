@@ -13,6 +13,7 @@ export type CourtCardProps = {
    * better left unsaid than guessed.
    */
   readonly openSlotCount?: number
+  readonly bookingsLocked?: boolean
 }
 
 /** Small enough for a two-up phone grid, where the card is about 160px wide. */
@@ -60,7 +61,12 @@ function AvailabilityLine({ count }: AvailabilityLineProps) {
  * wide column: the price sits under the name instead of beside it, the tags step
  * aside, and the button takes the full card width.
  */
-export function CourtCard({ court, currency = 'PHP', openSlotCount }: CourtCardProps) {
+export function CourtCard({
+  court,
+  currency = 'PHP',
+  openSlotCount,
+  bookingsLocked = false,
+}: CourtCardProps) {
   const photo = courtPhoto(court)
 
   return (
@@ -124,7 +130,7 @@ export function CourtCard({ court, currency = 'PHP', openSlotCount }: CourtCardP
         {/* mt-auto pins the action row to the bottom so cards of differing
             blurb length still line their buttons up across the grid. */}
         <div className="mt-auto flex flex-col gap-2 pt-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-          {openSlotCount === undefined ? (
+          {openSlotCount === undefined || bookingsLocked ? (
             <span aria-hidden className="hidden sm:block" />
           ) : (
             <AvailabilityLine count={openSlotCount} />
@@ -134,7 +140,7 @@ export function CourtCard({ court, currency = 'PHP', openSlotCount }: CourtCardP
             href={`/courts/${court.slug}`}
             className="w-full rounded-[9px] bg-navy-mid px-3 py-2.5 text-center text-[12.5px] font-bold text-white transition hover:bg-navy hover:text-white sm:w-auto sm:flex-none sm:px-4 sm:py-2 sm:text-[13px]"
           >
-            View &amp; book
+            {bookingsLocked ? 'View court' : 'View & book'}
           </Link>
         </div>
       </div>

@@ -15,7 +15,7 @@ import { loadBookingProofs } from './server/proofs'
 import { setBookingStatus, deleteBooking } from './server/bookings'
 import { blockCourtTime, removeCourtBlock } from './server/blocks'
 import { saveProduct } from './server/catalog'
-import { saveClubSettings } from './server/club'
+import { saveClubSettings, setBookingsLocked } from './server/club'
 import { saveCourt } from './server/courts'
 import { uploadCatalogImage, type UploadedCatalogImage } from './server/media'
 import {
@@ -69,6 +69,10 @@ export async function saveProductAction(input: unknown): Promise<Result<Product>
 
 export async function saveClubSettingsAction(input: unknown): Promise<Result<Club>> {
   return saveClubSettings(input)
+}
+
+export async function setBookingsLockedAction(input: unknown): Promise<Result<Club>> {
+  return setBookingsLocked(input)
 }
 
 export async function saveCourtAction(input: unknown): Promise<Result<Court>> {

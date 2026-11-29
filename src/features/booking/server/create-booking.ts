@@ -9,6 +9,11 @@ import { findCustomerByEmail } from '@/lib/repositories/customers'
 import { listActivePricingRules } from '@/lib/repositories/pricing-rules'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import { SLOT_TAKEN_CODES, type BookingSummary } from './booking-summary'
+import {
+  BOOKINGS_LOCKED_CODE,
+  BOOKINGS_LOCKED_MESSAGE,
+  BOOKINGS_LOCKED_SQLSTATE,
+} from '../booking-lock'
 
 /** Postgres check_violation — how create_booking reports an unseatable party. */
 const PARTY_SIZE_VIOLATION = '23514'
@@ -48,6 +53,10 @@ export async function createBooking(input: unknown): Promise<Result<CreatedBooki
 
     if (!club) {
       return err('That club could not be found', 'NOT_FOUND')
+    }
+
+    if (club.bookingsLocked) {
+      return err(BOOKINGS_LOCKED_MESSAGE, BOOKINGS_LOCKED_CODE)
     }
 
     const [courts, rules, customer] = await Promise.all([
@@ -91,6 +100,10 @@ export async function createBooking(input: unknown): Promise<Result<CreatedBooki
     })
 
     if (error) {
+      if (error.code === BOOKINGS_LOCKED_SQLSTATE) {
+        return err(BOOKINGS_LOCKED_MESSAGE, BOOKINGS_LOCKED_CODE)
+      }
+
       if (SLOT_TAKEN_CODES.has(error.code ?? '')) {
         return err('Someone just took that slot. Please pick another time.', 'SLOT_TAKEN')
       }
