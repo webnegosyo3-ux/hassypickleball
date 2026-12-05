@@ -16,13 +16,26 @@ import { loadCatalog } from '@/features/courts/catalog'
  * Both are computed by the same builders the pages use, so a day shown as free
  * here is the day the form will actually offer.
  *
- * No caching: an open flag that outlives the booking it describes sells the
- * same slot twice.
+ * No long-lived caching: an open flag that outlives the booking it describes
+ * sells the same slot twice. But a *short* shared cache is safe and cheap —
+ * the value here is an indicator the calendar draws, and the booking is
+ * re-checked against the live schedule at checkout (see the booking lock), so
+ * a slot taken seconds ago still cannot be double-sold. Letting the edge answer
+ * repeated asks for the same day keeps a browsing spike off the function
+ * entirely, which is what this route costs most of.
  */
 
 const CLUB_SLUG = 'baseline'
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 const MONTH_PATTERN = /^\d{4}-\d{2}$/
+
+/**
+ * A short edge window: long enough for a burst of visitors to share one render,
+ * short enough that a just-booked slot disappears almost at once. The client
+ * re-asks on every day/month/length change, so most of that traffic is a cache
+ * hit rather than a function invocation.
+ */
+const AVAILABILITY_CACHE_CONTROL = 'public, s-maxage=30, stale-while-revalidate=60'
 
 export const dynamic = 'force-dynamic'
 
@@ -66,7 +79,7 @@ export async function GET(request: Request) {
     error: dayResult && !dayResult.success ? dayResult.error : null,
   }
 
-  return NextResponse.json(payload, { headers: { 'cache-control': 'no-store' } })
+  return NextResponse.json(payload, { headers: { 'cache-control': AVAILABILITY_CACHE_CONTROL } })
 }
 
 function fail(error: string, status: number) {

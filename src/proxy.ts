@@ -4,11 +4,12 @@ import { sessionExpiresAt } from '@/lib/auth/session-cookie'
 import { readPublicEnv } from '@/lib/env'
 
 /**
- * Refreshes the Supabase auth cookie on every request so Server Components
- * never see an expired session. Route protection itself lives in the /admin
- * layout, which can read the staff role.
+ * Refreshes the Supabase auth cookie on every *staff* request so Server
+ * Components never see an expired session. Route protection itself lives in the
+ * /admin layout, which can read the staff role.
  *
  * Named `proxy` in src/proxy.ts — Next.js 16 renamed the middleware entry point.
+ * See the `matcher` below for why it no longer runs on the storefront.
  */
 /**
  * Supabase writes its session to `sb-<ref>-auth-token`. A caller with no such
@@ -77,5 +78,12 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'],
+  /**
+   * Only the staff-facing routes carry a Supabase session — the storefront is
+   * public and its visitors have no cookie to refresh. The previous site-wide
+   * matcher ran this proxy (a function invocation, and everything it costs) on
+   * every storefront view and every `/api` call just to find no `sb-` cookie
+   * and return early. Scoping it here takes that off all public traffic.
+   */
+  matcher: ['/admin/:path*', '/staff/:path*'],
 }
