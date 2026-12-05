@@ -2,7 +2,6 @@ import Link from 'next/link'
 import { CourtCard } from './court-card'
 import { buildCatalogHref, COURT_FILTERS, filterCourts } from './court-filters'
 import { StorefrontHero } from './storefront-hero'
-import { BookingPausedNotice } from '@/features/booking/ui/booking-paused-notice'
 import type { Club, Court } from '@/lib/repositories/mappers'
 
 type CourtsBrowseProps = {
@@ -56,12 +55,6 @@ export function CourtsBrowse({
               : 'Pick a court, choose how long you want to play, and add paddles or café items at checkout.'}
           </p>
         </header>
-
-        {club.bookingsLocked ? (
-          <div className="mb-6">
-            <BookingPausedNotice phone={club.phone} />
-          </div>
-        ) : null}
 
         <div className="lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start lg:gap-8">
           <div className="lg:sticky lg:top-24">

@@ -138,7 +138,7 @@ describe('CourtsBrowse', () => {
     expect(screen.queryByText(/slots open today/)).not.toBeInTheDocument()
   })
 
-  it('replaces booking prompts with a pause notice when bookings are locked', () => {
+  it('does not show a pause notice when bookings are locked', () => {
     render(
       <CourtsBrowse
         club={club({ bookingsLocked: true })}
@@ -148,9 +148,9 @@ describe('CourtsBrowse', () => {
     )
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Explore our courts')
-    expect(screen.getByRole('region', { name: 'Booking paused' })).toBeInTheDocument()
-    expect(screen.getByText(/Online booking paused/)).toBeInTheDocument()
-    expect(screen.queryByText('Now booking')).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Booking paused' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Online bookings are paused')).not.toBeInTheDocument()
+    expect(screen.queryByText('Existing reservations are unchanged.')).not.toBeInTheDocument()
     expect(screen.queryByText('5 slots open today')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'View court' })).toHaveAttribute(
       'href',
