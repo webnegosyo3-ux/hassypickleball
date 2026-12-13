@@ -46,7 +46,15 @@ export type ValidatedImage = {
   readonly extension: string
 }
 
-export function validateImage(file: ImageFile): Result<ValidatedImage> {
+/**
+ * The ceiling defaults to the shared catalog limit, but a caller may set its
+ * own: a payment proof is a screenshot, so it is capped tighter than a product
+ * photo without duplicating the type and empty-file checks here.
+ */
+export function validateImage(
+  file: ImageFile,
+  maxBytes: number = MAX_IMAGE_BYTES,
+): Result<ValidatedImage> {
   const extension = EXTENSION_BY_TYPE[file.type]
 
   if (!extension) {
@@ -57,11 +65,16 @@ export function validateImage(file: ImageFile): Result<ValidatedImage> {
     return err('That file came through empty. Please pick the image again.')
   }
 
-  if (file.size > MAX_IMAGE_BYTES) {
-    return err('That image is too large. Please upload one smaller than 5 MB.')
+  if (file.size > maxBytes) {
+    return err(`That image is too large. Please upload one smaller than ${megabytes(maxBytes)} MB.`)
   }
 
   return ok({ contentType: file.type, extension })
+}
+
+/** Whole megabytes for a human-readable limit, e.g. 2097152 -> 2. */
+function megabytes(bytes: number): number {
+  return Math.round(bytes / (1024 * 1024))
 }
 
 /** What a catalog image can be attached to. */

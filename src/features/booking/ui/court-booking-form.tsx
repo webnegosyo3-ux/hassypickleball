@@ -20,7 +20,7 @@ import type { CheckoutPaymentMethod } from '@/features/checkout/view/payment-met
 import type { CheckoutResult } from '@/features/checkout/server/submit-checkout'
 import type { Result } from '@/lib/api/result'
 import { isPartySizeAllowed } from '@/lib/domain/pax'
-import { PROOF_ACCEPT_ATTRIBUTE, validatePaymentProof } from '@/lib/domain/payment-proof'
+import { MAX_PROOF_BYTES, PROOF_ACCEPT_ATTRIBUTE, validatePaymentProof } from '@/lib/domain/payment-proof'
 import { formatTimeInZone } from '@/lib/format/time'
 
 /**
@@ -717,7 +717,7 @@ export function CourtBookingForm({
                 className="rounded-[10px] border border-dashed border-line-heavy bg-canvas px-3.5 py-3 text-[13.5px] text-slate file:mr-3 file:rounded-[7px] file:border-0 file:bg-navy file:px-3 file:py-1.5 file:text-[13px] file:font-bold file:text-white"
               />
               <p id={PROOF_HINT_ID} className="text-[12.5px] text-muted">
-                A JPG, PNG, or phone screenshot up to 5 MB.
+                A JPG, PNG, or phone screenshot up to {MAX_PROOF_BYTES / (1024 * 1024)} MB.
               </p>
             </div>
           ) : null}

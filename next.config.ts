@@ -39,10 +39,11 @@ const nextConfig: NextConfig = {
   },
 
   /**
-   * Payment proofs are allowed up to 5 MB and ride to the server inside a
-   * server action, whose body defaults to a 1 MB cap — a phone screenshot would
-   * be refused by the framework before any of our own validation ran. Sized
-   * just above MAX_PROOF_BYTES so the message a guest sees is ours.
+   * Images ride to the server inside a server action, whose body defaults to a
+   * 1 MB cap — a phone photo would be refused by the framework before any of
+   * our own validation ran. The ceiling is sized for the larger of the two
+   * uploads: catalog images may reach 5 MB, proofs are capped at 2 MB. Sized
+   * just above that so the message a user sees is ours, not the framework's.
    */
   experimental: {
     serverActions: {

@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { IMAGE_ACCEPT_ATTRIBUTE, validateImage } from '@/lib/domain/image-upload'
 import type { CatalogSubject } from '@/lib/domain/image-upload'
 import type { Result } from '@/lib/api/result'
+import { compressImage } from './compress-image'
 
 /**
  * Picks an image and hands back the URL it was stored at.
@@ -46,7 +47,7 @@ export function ImageUploadField({
   const [error, setError] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
 
-  function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
+  async function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
 
     if (!file) {
@@ -62,8 +63,12 @@ export function ImageUploadField({
 
     setError(null)
 
+    // Shrunk before it crosses the wire, so both storage and egress pay less.
+    // Best-effort: an image the browser cannot re-encode is uploaded as it is.
+    const toSend = await compressImage(file)
+
     const form = new FormData()
-    form.set('file', file)
+    form.set('file', toSend)
     form.set('subject', subject)
     form.set('id', subjectId)
 

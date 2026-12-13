@@ -1,7 +1,6 @@
 import {
   ALLOWED_EXTENSIONS,
   IMAGE_ACCEPT_ATTRIBUTE,
-  MAX_IMAGE_BYTES,
   validateImage,
   type ImageFile,
   type ValidatedImage,
@@ -21,14 +20,19 @@ import type { Result } from '@/lib/api/result'
 /** Booking references are the only thing allowed to name a proof's folder. */
 const BOOKING_REFERENCE_PATTERN = /^PB-[0-9ABCDEFGHJKMNPQRSTVWXYZ]{6}$/
 
-export const MAX_PROOF_BYTES = MAX_IMAGE_BYTES
+/**
+ * Tighter than the shared image ceiling: a proof is a phone screenshot, and the
+ * bucket behind it holds one per booking until the retention sweep, so a 2 MB
+ * cap keeps a full season of proofs inside a small quota.
+ */
+export const MAX_PROOF_BYTES = 2 * 1024 * 1024
 export const PROOF_ACCEPT_ATTRIBUTE = IMAGE_ACCEPT_ATTRIBUTE
 
 export type ProofFile = ImageFile
 export type ValidatedProof = ValidatedImage
 
 export function validatePaymentProof(file: ProofFile): Result<ValidatedProof> {
-  return validateImage(file)
+  return validateImage(file, MAX_PROOF_BYTES)
 }
 
 /**

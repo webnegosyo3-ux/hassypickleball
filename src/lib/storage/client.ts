@@ -2,6 +2,8 @@ import 'server-only'
 
 import { err, ok, type Result } from '@/lib/api/result'
 import { hasServerSecret } from '@/lib/env'
+import { MAX_IMAGE_BYTES } from '@/lib/domain/image-upload'
+import { MAX_PROOF_BYTES } from '@/lib/domain/payment-proof'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 
 /**
@@ -70,7 +72,7 @@ export async function uploadImage(upload: ImageUpload): Promise<Result<StoredIma
         `[storage] Upload to '${bucket}/${path}' returned error:`,
         error.message ?? error,
       )
-      await ensureBucket(admin, bucket, upload.isPrivate)
+      await ensureBucket(admin, bucket, upload.isPrivate, fileSizeLimitFor(upload.isPrivate))
       const retry = await storage.upload(path, fileBody, {
         contentType: upload.contentType,
         upsert: true,
@@ -97,13 +99,14 @@ async function ensureBucket(
   admin: ReturnType<typeof createSupabaseAdminClient>,
   bucket: string,
   isPrivate: boolean,
+  fileSizeLimit: number,
 ): Promise<void> {
   try {
     const { data, error } = await admin.storage.getBucket(bucket)
     if (!data || error) {
       const { error: createError } = await admin.storage.createBucket(bucket, {
         public: !isPrivate,
-        fileSizeLimit: 5242880,
+        fileSizeLimit,
         allowedMimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/heic', 'image/heif'],
       })
       if (createError && !createError.message?.toLowerCase().includes('already exists')) {
@@ -113,6 +116,11 @@ async function ensureBucket(
   } catch (e) {
     console.warn(`[storage] ensureBucket error for '${bucket}':`, e)
   }
+}
+
+/** A bucket's own ceiling, matching the storage migration that created it. */
+function fileSizeLimitFor(isPrivate: boolean): number {
+  return isPrivate ? MAX_PROOF_BYTES : MAX_IMAGE_BYTES
 }
 
 /** A time-boxed link to a private file, for staff reviewing a proof. */
